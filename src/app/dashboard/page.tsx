@@ -15,14 +15,39 @@ import {
   Database,
   History,
   Settings,
-  Bot
+  Bot,
+  Loader2
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { AIAssistant } from '@/components/ai-assistant'
 import { cn } from '@/lib/utils'
+import { useUser } from '@/firebase'
 
 export default function DashboardPage() {
   const [showAI, setShowAI] = useState(false)
+  const { user, loading } = useUser()
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+      </div>
+    )
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
+        <Navbar />
+        <Activity className="w-16 h-16 text-primary mb-6 animate-pulse" />
+        <h1 className="text-3xl font-headline font-bold text-white mb-4">Secure Area</h1>
+        <p className="text-muted-foreground max-w-md mb-8">Please sign in to access your monitoring dashboard and AI insights.</p>
+        <Button size="lg" className="rounded-xl px-8" asChild>
+          <a href="/">Return Home</a>
+        </Button>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -44,7 +69,9 @@ export default function DashboardPage() {
           <div className="mt-auto p-5 rounded-2xl glass border-white/5">
             <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-4">Account Status</div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary font-bold">P</div>
+              <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary font-bold">
+                {user.displayName?.charAt(0) || 'U'}
+              </div>
               <div>
                 <div className="text-sm font-bold text-white">Pro Plan</div>
                 <div className="text-[10px] text-muted-foreground italic">Exp: Dec 2024</div>
