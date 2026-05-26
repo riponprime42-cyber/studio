@@ -56,6 +56,10 @@ export function MonitorCard({ id, name, url, status, responseTime, uptime, type 
     setShowDelete(false)
   }
 
+  const handleVisit = () => {
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
   return (
     <div className="group relative">
       <div className={cn(
@@ -70,10 +74,13 @@ export function MonitorCard({ id, name, url, status, responseTime, uptime, type 
             </div>
             <div>
               <h3 className="text-lg font-bold text-white font-headline group-hover:text-primary transition-colors">{name}</h3>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+              <button 
+                onClick={handleVisit}
+                className="flex items-center gap-2 text-xs text-muted-foreground mt-1 hover:text-primary transition-colors group/link"
+              >
                 <span className="truncate max-w-[150px]">{url}</span>
-                <ExternalLink className="w-3 h-3" />
-              </div>
+                <ExternalLink className="w-3 h-3 transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+              </button>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -86,6 +93,10 @@ export function MonitorCard({ id, name, url, status, responseTime, uptime, type 
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="right" className="glass border-white/10">
+                <DropdownMenuItem onClick={handleVisit} className="focus:bg-white/5 cursor-pointer text-white">
+                  <ExternalLink className="w-4 h-4 mr-2 text-primary" />
+                  <span>Visit {type === 'website' ? 'Website' : 'Endpoint'}</span>
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setShowEdit(true)} className="focus:bg-white/5 cursor-pointer text-white">
                   <Edit className="w-4 h-4 mr-2 text-primary" />
                   <span>Edit Settings</span>
