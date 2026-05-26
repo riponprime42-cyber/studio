@@ -1,0 +1,91 @@
+"use client"
+
+import React from 'react'
+import { Card } from '@/components/ui/card'
+import { MoreHorizontal, ExternalLink, Activity, Clock, ShieldCheck } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
+
+interface MonitorCardProps {
+  name: string
+  url: string
+  status: 'up' | 'down' | 'degraded'
+  responseTime: number
+  uptime: number
+  type: 'website' | 'api' | 'server'
+}
+
+export function MonitorCard({ name, url, status, responseTime, uptime, type }: MonitorCardProps) {
+  const statusColors = {
+    up: 'bg-green-500',
+    down: 'bg-red-500',
+    degraded: 'bg-yellow-500'
+  }
+
+  return (
+    <div className="group relative">
+      <div className={cn(
+        "absolute -inset-0.5 rounded-[1.5rem] opacity-0 group-hover:opacity-10 transition duration-500",
+        status === 'up' ? "bg-green-500" : status === 'down' ? "bg-red-500" : "bg-yellow-500"
+      )} />
+      <Card className="relative glass border-white/5 p-6 rounded-[1.25rem] hover:bg-white/[0.03] transition-colors">
+        <div className="flex items-start justify-between mb-6">
+          <div className="flex items-center gap-4">
+            <div className="pulse-ring">
+              <div className={cn("w-3 h-3 rounded-full relative z-10", statusColors[status])} />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white font-headline group-hover:text-primary transition-colors">{name}</h3>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                <span className="truncate max-w-[150px]">{url}</span>
+                <ExternalLink className="w-3 h-3" />
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="bg-white/5 border-white/10 text-[10px] uppercase tracking-wider">{type}</Badge>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-white">
+              <MoreHorizontal className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4 border-t border-white/5 pt-6">
+          <div>
+            <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1 flex items-center gap-1">
+              <Activity className="w-3 h-3" /> Uptime
+            </div>
+            <div className="text-xl font-headline font-bold text-white">{uptime}%</div>
+          </div>
+          <div>
+            <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1 flex items-center gap-1">
+              <Clock className="w-3 h-3" /> Latency
+            </div>
+            <div className="text-xl font-headline font-bold text-white">{responseTime}ms</div>
+          </div>
+          <div>
+            <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1 flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3" /> SSL
+            </div>
+            <div className="text-sm font-bold text-green-400 mt-1">SECURE</div>
+          </div>
+        </div>
+
+        {/* Mini chart visualization mock */}
+        <div className="mt-6 h-8 flex items-end gap-[2px]">
+          {Array.from({ length: 40 }).map((_, i) => (
+            <div 
+              key={i} 
+              className={cn(
+                "w-full h-full rounded-full transition-all duration-500",
+                Math.random() > 0.1 ? "bg-primary/20 hover:bg-primary/60" : "bg-red-500/50"
+              )} 
+              style={{ height: `${Math.random() * 60 + 40}%` }}
+            />
+          ))}
+        </div>
+      </Card>
+    </div>
+  )
+}

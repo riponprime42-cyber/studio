@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Futuristic server room background",
+      "imageUrl": "https://picsum.photos/seed/monitorix-bg/1920/1080",
+      "imageHint": "server room technology"
+    },
+    {
+      "id": "dashboard-preview",
+      "description": "Modern SaaS dashboard preview",
+      "imageUrl": "https://picsum.photos/seed/dashboard-ui/1200/800",
+      "imageHint": "dashboard software"
+    }
+  ]
 }
