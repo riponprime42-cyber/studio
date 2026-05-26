@@ -17,8 +17,7 @@ import {
   History,
   Settings,
   Bot,
-  Loader2,
-  AlertCircle
+  Loader2
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { AIAssistant } from '@/components/ai-assistant'
@@ -33,7 +32,6 @@ export default function DashboardPage() {
   const { user, loading: userLoading } = useUser()
   const db = useFirestore()
 
-  // Stabilize the query with useMemo to avoid re-subscription loops
   const monitorsQuery = useMemo(() => {
     if (!db || !user) return null
     return query(
@@ -71,11 +69,10 @@ export default function DashboardPage() {
       <Navbar />
       
       <div className="flex-1 flex container mx-auto px-6 pt-32 pb-10 gap-8">
-        {/* Sidebar Navigation */}
         <aside className="hidden lg:flex flex-col w-64 gap-2">
           <NavItem icon={LayoutDashboard} label="Overview" active />
           <NavItem icon={Globe} label="Monitors" />
-          <NavItem icon={Activity} label="Incidents" count={monitors?.filter(m => m.status === 'down').length || 0} />
+          <NavItem icon={Activity} label="Incidents" count={monitors?.filter((m: any) => m.status === 'down').length || 0} />
           <NavItem icon={History} label="History" />
           <NavItem icon={Database} label="Public Pages" />
           <div className="my-4 border-t border-white/5" />
@@ -101,23 +98,20 @@ export default function DashboardPage() {
           </div>
         </aside>
 
-        {/* Main Content */}
         <main className="flex-1 space-y-8">
-          {/* Header Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <StatCard label="Total Monitors" value={monitors?.length.toString() || "0"} trend="+0 this month" icon={Globe} />
             <StatCard 
               label="Active Alerts" 
-              value={monitors?.filter(m => m.status !== 'up').length.toString() || "0"} 
-              trend={monitors?.some(m => m.status !== 'up') ? "Action Required" : "All Systems Up"} 
+              value={monitors?.filter((m: any) => m.status !== 'up').length.toString() || "0"} 
+              trend={monitors?.some((m: any) => m.status !== 'up') ? "Action Required" : "All Systems Up"} 
               icon={Activity} 
-              status={monitors?.some(m => m.status !== 'up') ? 'destructive' : 'success'} 
+              status={monitors?.some((m: any) => m.status !== 'up') ? 'destructive' : 'success'} 
             />
             <StatCard label="Avg Response" value="152ms" trend="-12ms from last week" icon={Cpu} />
             <StatCard label="Uptime (24h)" value="99.98%" trend="+0.01%" icon={LayoutDashboard} />
           </div>
 
-          {/* Action Bar */}
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between glass p-4 rounded-2xl border-white/5">
             <div className="flex flex-1 gap-4 w-full md:w-auto">
               <div className="relative flex-1 max-w-sm">
@@ -134,7 +128,6 @@ export default function DashboardPage() {
             </Button>
           </div>
 
-          {/* Monitor Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {monitorsLoading ? (
               Array.from({ length: 4 }).map((_, i) => (
@@ -144,6 +137,7 @@ export default function DashboardPage() {
               monitors.map((monitor: any) => (
                 <MonitorCard 
                   key={monitor.id}
+                  id={monitor.id}
                   name={monitor.name} 
                   url={monitor.url} 
                   status={monitor.status} 

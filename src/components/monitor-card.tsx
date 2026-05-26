@@ -1,13 +1,34 @@
+
 "use client"
 
-import React from 'react'
+import React, { useState } from 'react'
 import { Card } from '@/components/ui/card'
-import { MoreHorizontal, ExternalLink, Activity, Clock, ShieldCheck } from 'lucide-react'
+import { MoreHorizontal, ExternalLink, Activity, Clock, ShieldCheck, Edit, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { EditMonitorDialog } from '@/components/edit-monitor-dialog'
+import { useFirestore, useUser } from '@/firebase'
+import { doc, deleteDoc } from 'firebase/firestore'
 
 interface MonitorCardProps {
+  id: string
   name: string
   url: string
   status: 'up' | 'down' | 'degraded'
@@ -16,11 +37,23 @@ interface MonitorCardProps {
   type: 'website' | 'api' | 'server'
 }
 
-export function MonitorCard({ name, url, status, responseTime, uptime, type }: MonitorCardProps) {
+export function MonitorCard({ id, name, url, status, responseTime, uptime, type }: MonitorCardProps) {
+  const [showEdit, setShowEdit] = useState(false)
+  const [showDelete, setShowDelete] = useState(false)
+  const { user } = useUser()
+  const db = useFirestore()
+
   const statusColors = {
     up: 'bg-green-500',
     down: 'bg-red-500',
     degraded: 'bg-yellow-500'
+  }
+
+  const handleDelete = () => {
+    if (!user || !db) return
+    const monitorRef = doc(db, 'users', user.uid, 'monitors', id)
+    deleteDoc(monitorRef)
+    setShowDelete(false)
   }
 
   return (
@@ -45,9 +78,24 @@ export function MonitorCard({ name, url, status, responseTime, uptime, type }: M
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="bg-white/5 border-white/10 text-[10px] uppercase tracking-wider">{type}</Badge>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-white">
-              <MoreHorizontal className="w-4 h-4" />
-            </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-white rounded-lg">
+                  <MoreHorizontal className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="right" className="glass border-white/10">
+                <DropdownMenuItem onClick={() => setShowEdit(true)} className="focus:bg-white/5 cursor-pointer text-white">
+                  <Edit className="w-4 h-4 mr-2 text-primary" />
+                  <span>Edit Settings</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setShowDelete(true)} className="focus:bg-white/5 cursor-pointer text-red-400 focus:text-red-400">
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  <span>Delete Monitor</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
@@ -72,7 +120,6 @@ export function MonitorCard({ name, url, status, responseTime, uptime, type }: M
           </div>
         </div>
 
-        {/* Mini chart visualization mock */}
         <div className="mt-6 h-8 flex items-end gap-[2px]">
           {Array.from({ length: 40 }).map((_, i) => (
             <div 
@@ -86,6 +133,28 @@ export function MonitorCard({ name, url, status, responseTime, uptime, type }: M
           ))}
         </div>
       </Card>
+
+      <EditMonitorDialog 
+        open={showEdit} 
+        onOpenChange={setShowEdit} 
+        monitorId={id}
+        defaultValues={{ name, url, type }}
+      />
+
+      <AlertDialog open={showDelete} onOpenChange={setShowDelete}>
+        <AlertDialogContent className="glass border-white/10">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white font-headline uppercase italic">Delete <span className="text-red-500">Monitor</span></AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground">
+              Are you sure you want to stop monitoring {name}? This will permanently delete all historical performance data.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-white/5 border-white/10 text-white hover:bg-white/10 rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl">Confirm Deletion</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
