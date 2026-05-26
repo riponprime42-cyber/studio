@@ -42,12 +42,34 @@
         }
       },
       "required": ["name", "url", "type", "userId"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User specific configuration and subscription data.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "subscription": {
+          "type": "string",
+          "enum": ["free", "pro"],
+          "description": "The user's current subscription level."
+        },
+        "razorpayOrderId": { "type": "string" },
+        "razorpayPaymentId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
     "providers": ["google.com"]
   },
   "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile data."
+    },
     "/users/{userId}/monitors/{monitorId}": {
       "schema": "Monitor",
       "description": "User-specific monitors collection."

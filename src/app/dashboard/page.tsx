@@ -23,14 +23,22 @@ import { Input } from '@/components/ui/input'
 import { AIAssistant } from '@/components/ai-assistant'
 import { AddMonitorDialog } from '@/components/add-monitor-dialog'
 import { cn } from '@/lib/utils'
-import { useUser, useFirestore, useCollection } from '@/firebase'
-import { collection, query, orderBy } from 'firebase/firestore'
+import { useUser, useFirestore, useCollection, useDoc } from '@/firebase'
+import { collection, query, orderBy, doc } from 'firebase/firestore'
+import { UpgradeButton } from '@/components/upgrade-button'
 
 export default function DashboardPage() {
   const [showAI, setShowAI] = useState(false)
   const [showAddMonitor, setShowAddMonitor] = useState(false)
   const { user, loading: userLoading } = useUser()
   const db = useFirestore()
+
+  const profileRef = useMemo(() => {
+    if (!db || !user) return null
+    return doc(db, 'users', user.uid)
+  }, [db, user])
+
+  const { data: profile } = useDoc(profileRef)
 
   const monitorsQuery = useMemo(() => {
     if (!db || !user) return null
@@ -90,11 +98,17 @@ export default function DashboardPage() {
                 )}
               </div>
               <div>
-                <div className="text-sm font-bold text-white">Pro Plan</div>
-                <div className="text-[10px] text-muted-foreground italic">Exp: Dec 2024</div>
+                <div className="text-sm font-bold text-white">
+                  {(profile as any)?.subscription === 'pro' ? 'Pro Plan' : 'Free Plan'}
+                </div>
+                <div className="text-[10px] text-muted-foreground italic">
+                  {(profile as any)?.subscription === 'pro' ? 'Lifetime Access' : 'Limited Access'}
+                </div>
               </div>
             </div>
-            <Button size="sm" className="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-xs rounded-xl">Upgrade</Button>
+            {(profile as any)?.subscription !== 'pro' && (
+              <UpgradeButton className="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-xs rounded-xl" />
+            )}
           </div>
         </aside>
 
