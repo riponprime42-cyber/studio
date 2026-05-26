@@ -1,8 +1,8 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import Script from 'next/script';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'Monitorix AI | Futuristic Uptime Monitoring',
@@ -24,8 +24,12 @@ export default function RootLayout({
       <body className="font-body antialiased selection:bg-primary selection:text-white">
         <FirebaseClientProvider>
           {children}
+          <Toaster />
         </FirebaseClientProvider>
-        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+        <Script 
+          src="https://checkout.razorpay.com/v1/checkout.js" 
+          strategy="afterInteractive" 
+        />
       </body>
     </html>
   );

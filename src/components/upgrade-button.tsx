@@ -36,13 +36,22 @@ export function UpgradeButton({ className, plan = 'pro' }: UpgradeButtonProps) {
       return;
     }
 
+    if (typeof window.Razorpay === 'undefined') {
+      toast({
+        variant: 'destructive',
+        title: 'Payment System Offline',
+        description: 'The payment gateway is still loading. Please wait a moment and try again.',
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
       const order = await createUpgradeOrder(plan);
 
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_StxqxQEr6lQgEy',
         amount: order.amount,
         currency: order.currency,
         name: 'Monitorix AI',
@@ -62,6 +71,8 @@ export function UpgradeButton({ className, plan = 'pro' }: UpgradeButtonProps) {
             description: `Your account has been upgraded to the ${plan.toUpperCase()} Plan.`,
           });
           setLoading(false);
+          // Optional: Refresh page or redirect to dashboard
+          window.location.href = '/dashboard';
         },
         prefill: {
           name: user.displayName,
@@ -79,12 +90,12 @@ export function UpgradeButton({ className, plan = 'pro' }: UpgradeButtonProps) {
 
       const rzp = new window.Razorpay(options);
       rzp.open();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Payment initialization failed:', error);
       toast({
         variant: 'destructive',
         title: 'Payment Error',
-        description: 'Could not initialize payment. Please try again later.',
+        description: error.message || 'Could not initialize payment. Please try again later.',
       });
       setLoading(false);
     }

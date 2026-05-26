@@ -1,11 +1,10 @@
-
 import Razorpay from 'razorpay';
 
-if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-  throw new Error('RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is not set in environment variables');
-}
+// Using provided keys with environment variable fallbacks
+const key_id = process.env.RAZORPAY_KEY_ID || 'rzp_test_StxqxQEr6lQgEy';
+const key_secret = process.env.RAZORPAY_KEY_SECRET || 'z737u15LcCi2UC2dlAn7waMh';
 
 export const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
+  key_id,
+  key_secret,
 });
