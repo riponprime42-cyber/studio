@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react'
@@ -52,8 +53,8 @@ export default function HomePage() {
                 Start Monitoring Free <ArrowRight className="ml-2 w-5 h-5" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" className="glass border-white/10 px-8 py-7 text-lg rounded-2xl hover:bg-white/5">
-              Live Demo
+            <Button size="lg" variant="outline" className="glass border-white/10 px-8 py-7 text-lg rounded-2xl hover:bg-white/5" asChild>
+              <Link href="/pricing">View Pricing</Link>
             </Button>
           </div>
 
@@ -68,7 +69,7 @@ export default function HomePage() {
                 className="object-cover opacity-80 group-hover:scale-105 transition-transform duration-1000"
                 data-ai-hint="dashboard tech"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
+              <div className="absolute inset-0 bg-gradient-t from-background via-transparent to-transparent opacity-60" />
               
               {/* Floating Dashboard Elements */}
               <div className="absolute top-10 left-10 p-4 glass rounded-2xl border border-white/10 animate-float">
@@ -90,35 +91,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Features Grid */}
-      <section className="py-24 bg-background/50 relative">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-20">
-            <h2 className="font-headline text-4xl md:text-5xl font-bold text-white mb-4 italic uppercase">Built for Modern Tech Stacks</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">Everything you need to keep your infrastructure alive and high-performing.</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              { icon: Globe, title: "Global Checks", desc: "Monitor from 12+ regions worldwide to ensure low latency for every user." },
-              { icon: Shield, title: "SSL Monitoring", desc: "Get notified before certificates expire. Automated checks every 6 hours." },
-              { icon: Cpu, title: "Server Health", desc: "Track CPU, RAM, and Disk usage via our lightweight binary agent." },
-              { icon: Zap, title: "API Validation", desc: "Test complex API workflows with custom headers and JSON validation." },
-              { icon: Bell, title: "Instant Alerts", desc: "Connect Slack, Discord, Telegram, or custom webhooks in seconds." },
-              { icon: BarChart3, title: "AI Analytics", desc: "Predictive downtime detection and performance optimization tips." },
-            ].map((feature, i) => (
-              <div key={i} className="group p-8 rounded-3xl glass border-white/5 hover:border-primary/50 transition-all duration-300">
-                <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary/20 transition-all">
-                  <feature.icon className="w-7 h-7 text-primary" />
-                </div>
-                <h3 className="text-xl font-bold text-white mb-3 font-headline">{feature.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">{feature.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Pricing Section */}
       <section className="py-24 relative overflow-hidden">
         <div className="container mx-auto px-6 text-center">
@@ -126,8 +98,8 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {[
               { name: "Starter", price: "$0", features: ["10 Monitors", "5 min intervals", "Discord/Slack", "1 Status Page"] },
-              { name: "Pro", price: "$29", features: ["50 Monitors", "1 min intervals", "AI Assistant", "Custom Domains", "5 Status Pages"], popular: true },
-              { name: "Enterprise", price: "Custom", features: ["Unlimited Monitors", "30s intervals", "Private Agents", "Dedicated Support"] },
+              { name: "Pro", price: "$25", features: ["70 Monitors", "1 min intervals", "AI Assistant", "Custom Domains", "3 Status Pages"], popular: true },
+              { name: "Max", price: "$100", features: ["Unlimited Monitors", "30s intervals", "Private Agents", "Dedicated Support"] },
             ].map((plan, i) => (
               <div key={i} className={cn(
                 "p-10 rounded-3xl glass flex flex-col items-center border-white/5 transition-transform hover:-translate-y-2",
@@ -139,7 +111,7 @@ export default function HomePage() {
                 <ul className="space-y-4 mb-10 w-full">
                   {plan.features.map((f, j) => (
                     <li key={j} className="flex items-center gap-3 text-sm text-white/70 justify-center">
-                      <CheckCircle2Icon className="w-4 h-4 text-primary shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -147,8 +119,8 @@ export default function HomePage() {
                 <Button className={cn(
                   "w-full py-6 rounded-xl font-bold uppercase tracking-wider",
                   plan.popular ? "bg-primary hover:bg-primary/90" : "bg-white/5 hover:bg-white/10"
-                )}>
-                  Choose Plan
+                )} asChild>
+                  <Link href="/pricing">Select Plan</Link>
                 </Button>
               </div>
             ))}
@@ -172,26 +144,13 @@ export default function HomePage() {
               <p className="text-muted-foreground max-w-sm mb-6">
                 Revolutionizing infrastructure monitoring with zero-latency checks and predictive intelligence.
               </p>
-              <div className="flex gap-4">
-                {[1,2,3,4].map(i => <div key={i} className="w-10 h-10 rounded-xl glass border-white/5 hover:border-primary/50 transition-colors flex items-center justify-center cursor-pointer"><Zap className="w-4 h-4 text-primary" /></div>)}
-              </div>
             </div>
             <div>
               <h4 className="text-white font-bold mb-6 font-headline">Product</h4>
               <ul className="space-y-4 text-muted-foreground text-sm">
-                <li><Link href="#" className="hover:text-primary transition-colors">Uptime</Link></li>
-                <li><Link href="#" className="hover:text-primary transition-colors">Status Pages</Link></li>
+                <li><Link href="/dashboard" className="hover:text-primary transition-colors">Dashboard</Link></li>
+                <li><Link href="/pricing" className="hover:text-primary transition-colors">Pricing</Link></li>
                 <li><Link href="#" className="hover:text-primary transition-colors">Integrations</Link></li>
-                <li><Link href="#" className="hover:text-primary transition-colors">Pricing</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-white font-bold mb-6 font-headline">Company</h4>
-              <ul className="space-y-4 text-muted-foreground text-sm">
-                <li><Link href="#" className="hover:text-primary transition-colors">About</Link></li>
-                <li><Link href="#" className="hover:text-primary transition-colors">Blog</Link></li>
-                <li><Link href="#" className="hover:text-primary transition-colors">Careers</Link></li>
-                <li><Link href="#" className="hover:text-primary transition-colors">Contact</Link></li>
               </ul>
             </div>
             <div>
@@ -199,39 +158,14 @@ export default function HomePage() {
               <ul className="space-y-4 text-muted-foreground text-sm">
                 <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link></li>
                 <li><Link href="#" className="hover:text-primary transition-colors">Terms</Link></li>
-                <li><Link href="#" className="hover:text-primary transition-colors">Cookie Policy</Link></li>
               </ul>
             </div>
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center gap-6 pt-10 border-t border-white/5 text-xs text-muted-foreground font-medium uppercase tracking-widest">
             <div>© 2024 MONITORIX AI. ALL SYSTEMS OPERATIONAL.</div>
-            <div className="flex gap-8">
-              <span>SERVER TIME: 14:23:01 UTC</span>
-              <span className="text-primary">LATENCY: 4MS</span>
-            </div>
           </div>
         </div>
       </footer>
     </div>
-  )
-}
-
-function CheckCircle2Icon({ className }: { className?: string }) {
-  return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="24" 
-      height="24" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-      className={className}
-    >
-      <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-      <path d="m9 12 2 2 4-4"/>
-    </svg>
   )
 }

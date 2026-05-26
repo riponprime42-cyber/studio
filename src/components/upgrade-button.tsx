@@ -15,7 +15,12 @@ declare global {
   }
 }
 
-export function UpgradeButton({ className }: { className?: string }) {
+interface UpgradeButtonProps {
+  className?: string;
+  plan?: 'pro' | 'max';
+}
+
+export function UpgradeButton({ className, plan = 'pro' }: UpgradeButtonProps) {
   const [loading, setLoading] = useState(false);
   const { user } = useUser();
   const db = useFirestore();
@@ -34,20 +39,19 @@ export function UpgradeButton({ className }: { className?: string }) {
     setLoading(true);
 
     try {
-      const order = await createUpgradeOrder();
+      const order = await createUpgradeOrder(plan);
 
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: order.currency,
         name: 'Monitorix AI',
-        description: 'Pro Plan Subscription',
+        description: `${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan Subscription`,
         order_id: order.id,
         handler: async function (response: any) {
-          // On success, update Firestore
           const userRef = doc(db, 'users', user.uid);
-          setDoc(userRef, {
-            subscription: 'pro',
+          await setDoc(userRef, {
+            subscription: plan,
             razorpayOrderId: response.razorpay_order_id,
             razorpayPaymentId: response.razorpay_payment_id,
             updatedAt: serverTimestamp(),
@@ -55,7 +59,7 @@ export function UpgradeButton({ className }: { className?: string }) {
 
           toast({
             title: 'Upgrade Successful!',
-            description: 'Your account has been upgraded to the Pro Plan.',
+            description: `Your account has been upgraded to the ${plan.toUpperCase()} Plan.`,
           });
           setLoading(false);
         },
@@ -99,8 +103,8 @@ export function UpgradeButton({ className }: { className?: string }) {
         </>
       ) : (
         <>
-          <Zap className="w-4 h-4 mr-2 fill-current" />
-          Upgrade to Pro
+          <Zap className={cn("w-4 h-4 mr-2", plan === 'max' ? "fill-yellow-400 text-yellow-400" : "fill-current")} />
+          {plan === 'max' ? 'Get Max Plan' : 'Upgrade to Pro'}
         </>
       )}
     </Button>
