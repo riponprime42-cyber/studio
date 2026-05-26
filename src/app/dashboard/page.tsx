@@ -1,6 +1,7 @@
+
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import { Navbar } from '@/components/navbar'
 import { MonitorCard } from '@/components/monitor-card'
 import { Button } from '@/components/ui/button'
@@ -16,18 +17,34 @@ import {
   History,
   Settings,
   Bot,
-  Loader2
+  Loader2,
+  AlertCircle
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { AIAssistant } from '@/components/ai-assistant'
+import { AddMonitorDialog } from '@/components/add-monitor-dialog'
 import { cn } from '@/lib/utils'
-import { useUser } from '@/firebase'
+import { useUser, useFirestore, useCollection } from '@/firebase'
+import { collection, query, orderBy } from 'firebase/firestore'
 
 export default function DashboardPage() {
   const [showAI, setShowAI] = useState(false)
-  const { user, loading } = useUser()
+  const [showAddMonitor, setShowAddMonitor] = useState(false)
+  const { user, loading: userLoading } = useUser()
+  const db = useFirestore()
 
-  if (loading) {
+  // Stabilize the query with useMemo to avoid re-subscription loops
+  const monitorsQuery = useMemo(() => {
+    if (!db || !user) return null
+    return query(
+      collection(db, 'users', user.uid, 'monitors'),
+      orderBy('createdAt', 'desc')
+    )
+  }, [db, user])
+
+  const { data: monitors, loading: monitorsLoading } = useCollection(monitorsQuery)
+
+  if (userLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 text-primary animate-spin" />
@@ -58,26 +75,29 @@ export default function DashboardPage() {
         <aside className="hidden lg:flex flex-col w-64 gap-2">
           <NavItem icon={LayoutDashboard} label="Overview" active />
           <NavItem icon={Globe} label="Monitors" />
-          <NavItem icon={Activity} label="Incidents" count={2} />
+          <NavItem icon={Activity} label="Incidents" count={monitors?.filter(m => m.status === 'down').length || 0} />
           <NavItem icon={History} label="History" />
           <NavItem icon={Database} label="Public Pages" />
           <div className="my-4 border-t border-white/5" />
           <NavItem icon={Settings} label="Settings" />
           <NavItem icon={Bot} label="AI Assistant" onClick={() => setShowAI(true)} />
           
-          {/* Quick Stats Card */}
           <div className="mt-auto p-5 rounded-2xl glass border-white/5">
             <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-4">Account Status</div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary font-bold">
-                {user.displayName?.charAt(0) || 'U'}
+              <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary font-bold overflow-hidden">
+                {user.photoURL ? (
+                  <img src={user.photoURL} alt={user.displayName || ''} className="w-full h-full object-cover" />
+                ) : (
+                  user.displayName?.charAt(0) || 'U'
+                )}
               </div>
               <div>
                 <div className="text-sm font-bold text-white">Pro Plan</div>
                 <div className="text-[10px] text-muted-foreground italic">Exp: Dec 2024</div>
               </div>
             </div>
-            <Button size="sm" className="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-xs">Upgrade</Button>
+            <Button size="sm" className="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-xs rounded-xl">Upgrade</Button>
           </div>
         </aside>
 
@@ -85,8 +105,14 @@ export default function DashboardPage() {
         <main className="flex-1 space-y-8">
           {/* Header Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <StatCard label="Total Monitors" value="24" trend="+3 this month" icon={Globe} />
-            <StatCard label="Active Alerts" value="0" trend="All Systems Up" icon={Activity} status="success" />
+            <StatCard label="Total Monitors" value={monitors?.length.toString() || "0"} trend="+0 this month" icon={Globe} />
+            <StatCard 
+              label="Active Alerts" 
+              value={monitors?.filter(m => m.status !== 'up').length.toString() || "0"} 
+              trend={monitors?.some(m => m.status !== 'up') ? "Action Required" : "All Systems Up"} 
+              icon={Activity} 
+              status={monitors?.some(m => m.status !== 'up') ? 'destructive' : 'success'} 
+            />
             <StatCard label="Avg Response" value="152ms" trend="-12ms from last week" icon={Cpu} />
             <StatCard label="Uptime (24h)" value="99.98%" trend="+0.01%" icon={LayoutDashboard} />
           </div>
@@ -100,50 +126,48 @@ export default function DashboardPage() {
               </div>
               <Button variant="outline" className="border-white/10 glass rounded-xl"><Filter className="w-4 h-4 mr-2" /> Filters</Button>
             </div>
-            <Button className="bg-primary hover:bg-primary/90 text-white font-bold rounded-xl px-6 w-full md:w-auto">
+            <Button 
+              onClick={() => setShowAddMonitor(true)}
+              className="bg-primary hover:bg-primary/90 text-white font-bold rounded-xl px-6 w-full md:w-auto"
+            >
               <Plus className="w-5 h-5 mr-2" /> Add New Monitor
             </Button>
           </div>
 
           {/* Monitor Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <MonitorCard 
-              name="Primary Webhook API" 
-              url="api.monitorix.ai/v1/health" 
-              status="up" 
-              type="api"
-              responseTime={42} 
-              uptime={99.99} 
-            />
-            <MonitorCard 
-              name="Main Marketing Page" 
-              url="https://monitorix.ai" 
-              status="up" 
-              type="website"
-              responseTime={184} 
-              uptime={99.95} 
-            />
-            <MonitorCard 
-              name="US-EAST Production" 
-              url="34.120.45.101" 
-              status="degraded" 
-              type="server"
-              responseTime={450} 
-              uptime={98.5} 
-            />
-            <MonitorCard 
-              name="OAuth Service" 
-              url="auth.internal.monitorix.ai" 
-              status="up" 
-              type="api"
-              responseTime={89} 
-              uptime={100} 
-            />
+            {monitorsLoading ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-48 glass rounded-2xl animate-pulse" />
+              ))
+            ) : monitors && monitors.length > 0 ? (
+              monitors.map((monitor: any) => (
+                <MonitorCard 
+                  key={monitor.id}
+                  name={monitor.name} 
+                  url={monitor.url} 
+                  status={monitor.status} 
+                  type={monitor.type}
+                  responseTime={monitor.responseTime || 0} 
+                  uptime={monitor.uptime || 100} 
+                />
+              ))
+            ) : (
+              <div className="col-span-full py-20 flex flex-col items-center justify-center glass rounded-3xl border-dashed border-white/10">
+                <Globe className="w-16 h-16 text-muted-foreground/30 mb-4" />
+                <h3 className="text-xl font-headline font-bold text-white mb-2">No Monitors Found</h3>
+                <p className="text-muted-foreground text-sm mb-6">Start tracking your infrastructure by adding your first monitor.</p>
+                <Button onClick={() => setShowAddMonitor(true)} variant="outline" className="rounded-xl border-primary/50 text-primary">
+                  <Plus className="w-4 h-4 mr-2" /> Create First Monitor
+                </Button>
+              </div>
+            )}
           </div>
         </main>
       </div>
 
       <AIAssistant open={showAI} setOpen={setShowAI} />
+      <AddMonitorDialog open={showAddMonitor} onOpenChange={setShowAddMonitor} />
     </div>
   )
 }
@@ -161,7 +185,7 @@ function NavItem({ icon: Icon, label, active, count, onClick }: any) {
         <Icon className={cn("w-5 h-5", active ? "text-white" : "group-hover:text-primary")} />
         <span className="font-medium text-sm">{label}</span>
       </div>
-      {count && <span className="text-[10px] font-bold bg-red-500 text-white px-1.5 py-0.5 rounded-full">{count}</span>}
+      {count > 0 && <span className="text-[10px] font-bold bg-red-500 text-white px-1.5 py-0.5 rounded-full">{count}</span>}
     </button>
   )
 }
@@ -173,7 +197,11 @@ function StatCard({ label, value, trend, icon: Icon, status }: any) {
         <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
           <Icon className="w-5 h-5" />
         </div>
-        <div className={cn("text-[10px] font-bold uppercase", status === 'success' ? 'text-green-400' : 'text-primary')}>{trend}</div>
+        <div className={cn(
+          "text-[10px] font-bold uppercase", 
+          status === 'success' ? 'text-green-400' : 
+          status === 'destructive' ? 'text-red-400' : 'text-primary'
+        )}>{trend}</div>
       </div>
       <div className="text-2xl font-headline font-bold text-white mb-1">{value}</div>
       <div className="text-xs text-muted-foreground uppercase font-bold tracking-widest">{label}</div>

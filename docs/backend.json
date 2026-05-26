@@ -1,0 +1,56 @@
+
+{
+  "entities": {
+    "Monitor": {
+      "title": "Monitor",
+      "description": "A website, API, or server being monitored for uptime.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The friendly name of the monitor."
+        },
+        "url": {
+          "type": "string",
+          "description": "The endpoint URL or IP address to check."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["website", "api", "server"],
+          "description": "The type of resource being monitored."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["up", "down", "degraded"],
+          "description": "Current operational status."
+        },
+        "responseTime": {
+          "type": "number",
+          "description": "Last recorded response time in milliseconds."
+        },
+        "uptime": {
+          "type": "number",
+          "description": "Uptime percentage."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who owns this monitor."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "url", "type", "userId"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}/monitors/{monitorId}": {
+      "schema": "Monitor",
+      "description": "User-specific monitors collection."
+    }
+  }
+}
